@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mercator,lonLat,bounds,pointInPolygon,area,exportURL,queryURL,center} from '../geo.js';import {demoParcels} from '../data.js';
+test('Web Mercator round trip',()=>{const p=lonLat(...mercator(-81.584,37.432));assert.ok(Math.abs(p[0]+81.584)<1e-8);assert.ok(Math.abs(p[1]-37.432)<1e-8)});
+test('map bounds',()=>assert.deepEqual(bounds(0,0,100,200,2),[-25,-50,25,50]));
+test('point in polygon and area',()=>{const p=[[0,0],[4,0],[4,4],[0,4]];assert.equal(pointInPolygon(2,2,p),true);assert.equal(pointInPolygon(5,5,p),false);assert.equal(area(p),16)});
+test('service URL explicitly requests CRS and layers',()=>{const u=new URL(exportURL('https://example.com/MapServer',[1,2,3,4],640,480,[0]));assert.equal(u.searchParams.get('bboxSR'),'3857');assert.equal(u.searchParams.get('layers'),'show:0');assert.equal(u.searchParams.get('size'),'640,480')});
+test('parcel query uses spatial intersection',()=>{const u=new URL(queryURL('https://example.com/MapServer',center));assert.equal(u.searchParams.get('spatialRel'),'esriSpatialRelIntersects');assert.equal(JSON.parse(u.searchParams.get('geometry')).spatialReference.wkid,3857)});
+test('demo parcels have unique identities and nonzero area',()=>{assert.equal(new Set(demoParcels.map(p=>p.id)).size,demoParcels.length);assert.ok(demoParcels.every(p=>area(p.ring)>0&&p.id.startsWith('DEMO-')))});
