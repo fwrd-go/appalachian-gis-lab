@@ -1,33 +1,29 @@
-# Appalachian Land Intelligence
-An independent FWRD GIS prototype for evaluating land and environmental information in southern West Virginia. No client names or private data are included.
+# Appalachian Land Intelligence — Land Cake
+Independent FWRD public-data GIS prototype for screening land and environmental records in southern West Virginia.
 
-## Run locally
-No build step, package installation, credentials or API key is required.
-
+## Run
+No build step, package install, API key or credential required.
 ```sh
 python3 -m http.server 8000
+npm test
 ```
+Open http://localhost:8000. Public GIS services require internet access. If a provider does not respond or cross-origin requests are blocked, the interface explicitly reports the failure. There is no synthetic map, parcel, mine or terrain fallback.
 
-Open http://localhost:8000. Do not open directly using file:// (ES modules require HTTP). Run `npm test` with Node 18+ for geographic utility tests.
+## Workflow
+1. Pan and zoom the public map, independently toggle parcel, mine footprint, waterways, FEMA floodplain, geology and environmental inventory overlays.
+2. Draw an A–B section or use the default Welch-vicinity cut. Click Extract section.
+3. The section engine queries real ArcGIS features in the cut envelope and computes line/polygon intersections and stream crossings, including polygon holes.
+4. Sample actual USGS 3DEP terrain with ImageServer getSamples (or official EPQS point API fallback). The detached 3D cut face is a visualization of the returned elevation profile; the thickness and pull distance are visual only.
+5. Click source-derived parcel, mine, flood or waterway intervals to inspect source attributes and links. The mine footprint intervals are not individual tunnels; unlocated depths are not plotted.
+6. Where mapped mines report known seam names, query the corresponding WVGES structural contour layer; calculate exact intersections with the cut. Native elevation values are always shown; plotted depth requires confirmation of compatible elevation units and vertical datum from source metadata. No extrapolation of absent seams or invented geological strata.
 
-## What works
-- Interactive Web Mercator parcel map with pan, zoom, selection and layer controls.
-- Deterministic fictional study-area data for offline testing.
-- Optional live map images and parcel intersection queries against public GIS endpoints.
-- Rotating, drag-controlled 3D geological block, with separable strata and conceptual mine voids.
-- Responsive property detail panel and source disclosure.
+## Public data
+- WVGES Coal Bed Mapping Program: [mine atlas](https://www.wvgs.wvnet.edu/gis/cbmp/all_mining.html), [all mining service](https://atlas.wvgs.wvnet.edu/arcgis/rest/services/Coal_Web_Mercator/All_Mining_WM/MapServer), [coverage definitions](https://www.wvgs.wvnet.edu/www/coal/cbmp/coalcovs.htm). Mined area footprints are incomplete historical coverage, not observed present-day cavern geometry.
+- WV GIS Technical Center: [parcels](https://services.wvgis.wvu.edu/arcgis/rest/services/Planning_Cadastre/WV_Parcels/MapServer), [hydrography](https://services.wvgis.wvu.edu/arcgis/rest/services/Inland_Waters/wv_hydrography/MapServer), [FEMA flood mapping](https://services.wvgis.wvu.edu/arcgis/rest/services/Hazards/floodTool_expertView/MapServer).
+- USGS: [3DEP elevation](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer), [EPQS](https://epqs.nationalmap.gov/v1/docs/).
+- WVGES geology, WV potential-source records, Esri topographic context (linked in application).
 
-## Architecture
-- `index.html` semantic application shell; `styles.css` responsive layout.
-- `geo.js` pure projection, polygon and ArcGIS request utilities.
-- `data.js` source registry and fictional fixtures.
-- `app.js` Canvas map renderer, interaction state, public-service integration and software-rendered 3D mesh.
-- `tests/geo.test.js` deterministic unit tests.
+## Limitations / status
+Mapped constraints are screening signals, not automatic building prohibitions; applicable zoning, floodplain permits, setbacks, geotechnical and environmental assessment must be checked. No 3D room-and-pillar or cavern shape is invented from mine footprints. Source-specific mine maps, boreholes, mine floor/roof elevations, seam thickness and survey data would be required for volumetric geometry. No legal buildability, subsidence or contamination clearance is inferred.
 
-## Source and accuracy limitations
-Demo data is fictional, not actual parcels, mine locations or contaminants. Public GIS mode retrieves current service responses when available; no external data is silently replaced with demo data. The PSSC layer identifies potential sources, not confirmed contamination. The soil/geology live toggle displays the WVGES geology service; USDA soil data is linked as a reference but not yet integrated. The 3D model remains illustrative even in Public GIS mode; no depth measurements or mine surveys are used. Public records may be outdated or unavailable; acquisition suitability, contamination, ownership and legal boundaries require authoritative verification.
-
-Data endpoints are linked in the app's Data sources dialog. ArcGIS map services require network access, and parcel querying requires cross-origin access from the provider. Service requests have timeouts and distinct error states. Public service availability depends on provider configuration.
-
-## Next steps
-Add verified soil survey polygons, site-specific subsurface surveys, feature pagination, environmental distance analysis, accessible parcel table, and server-side caching only after confirming source permissions. 
+The source service catalog and endpoints were researched; this development environment could not reach live feature endpoints, so a successful live data response has not been verified yet. Unit tests verify the geographic calculations; browser QA is pending. 
